@@ -57,7 +57,7 @@ def seed(work: Path) -> None:
         "sample.go": "gofumpt/format.expected.txt",
         "sample.sh": "shellcheck/braces-excluded.input.txt",
         "deployment.yaml": "example/multi-document.yaml.txt",
-        "README.md": "unslop-prose/clean.input.txt",
+        "README.md": "example/readme.md.txt",
     }
     for target, source in sources.items():
         shutil.copyfile(FIXTURES / source, work / target)
@@ -79,12 +79,6 @@ def check_rejections(work: Path) -> None:
         ),
         ("cargo-clippy", "sample.rs", "cargo-clippy/nested.input.txt", "too nested"),
         ("oxlint", "sample.ts", "oxlint/bad.input.txt", "leaves input unparsed"),
-        (
-            "unslop-prose",
-            "README.md",
-            "unslop-prose/residue.input.txt",
-            "artifact.chatbot-residue",
-        ),
         (
             "check-yaml",
             "deployment.yaml",
@@ -136,12 +130,8 @@ def main() -> None:
         run(work, "validate-config", "prek.toml")
         run(work, "install", "--prepare-hooks")
         run(work, "run", "--all-files")
-        check_rejections(work)
-        shutil.copyfile(FIXTURES / "example/strict.md.txt", work / "README.md")
-        run(work, "run", "unslop-prose", "--files", "README.md")
-        print("PASS copied example: recommended preset accepts strict-only prose")
-        run(work, "run", "--all-files")
         print("PASS copied example: all hooks pass on clean files", flush=True)
+        check_rejections(work)
 
 
 if __name__ == "__main__":

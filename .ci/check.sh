@@ -5,7 +5,6 @@ cd "$(dirname "$0")/.."
 mkdir -p tmp
 
 cargo +stable build --release --locked
-uv run --no-sync python3 .ci/unslop_checks.py
 prek validate-config prek.toml
 prek validate-manifest .pre-commit-hooks.yaml
 prek run --all-files

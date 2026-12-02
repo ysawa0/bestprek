@@ -1,7 +1,7 @@
 123456 <!-- bestprek-disable-line markdown-width -->
 123456 <!-- bestprek-disable-line -- generated URL -->
 123456 <!-- bestprek-disable-line markdown-width-->
-<!-- bestprek-disable unslop-prose, markdown-width -->
+<!-- bestprek-disable skill-length, markdown-width -->
 123456
 <!-- bestprek-enable markdown-width -->
 <!-- bestprek-disable markdown-width -->
