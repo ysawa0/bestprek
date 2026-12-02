@@ -130,8 +130,8 @@ def main() -> None:
         run(work, "validate-config", "prek.toml")
         run(work, "install", "--prepare-hooks")
         run(work, "run", "--all-files")
-        check_rejections(work)
         print("PASS copied example: all hooks pass on clean files", flush=True)
+        check_rejections(work)
 
 
 if __name__ == "__main__":
