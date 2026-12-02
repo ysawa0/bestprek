@@ -10,7 +10,6 @@ Pre-commit hooks
 - `ruff-check`: lint Python and Jupyter files
 - `ruff-format`: format Python and Jupyter files
 - `unbold`: strip Markdown bold markers in place while preserving code and escaped punctuation
-- `unslop-prose`: lint Markdown prose for canned, repetitive, bloated, or mechanically over-polished writing
 - `markdown-width`: reject Markdown prose lines over 300 characters, skipping table rows; configure with `--max-chars`
 - `markdown-length`: reject Markdown files over 20 KB, roughly 5k tokens; configure with `--max-kb`
 - `skill-length`: reject agent skill files in a `skills/` directory over 8 KB for `SKILL.md` and 12 KB for its other Markdown; configure with `--max-kb` and `--max-ref-kb`
@@ -58,7 +57,6 @@ The directory contains:
 - `ruff.toml`: Ruff's `ALL` rule set, with boilerplate requirements and formatter conflicts excluded;
 - `revive.toml`: Revive rules, required by the `revive` hook;
 - `clippy.toml`: Rust cognitive-complexity and nesting limits of 15 and 3; Clippy counts Rust block nesting, so its nesting score differs from Ruff and Revive;
-- `.unslop.json`: recommended prose rules, failing on warnings and errors;
 - `.oxfmtrc.jsonc`: JavaScript, TypeScript, and JSON formatting settings;
 - `.shellcheckrc`: optional ShellCheck checks except SC2250 (variable-brace style);
 - `.github/workflows/lint.yml`: the same hooks on pushes and pull requests.
@@ -68,72 +66,11 @@ hook's explicit preview-rule policy and nesting limit. See [Ruff's formatter com
 
 Because this hook repository is public, local and CI runs do not need GitHub credentials or repository secrets to fetch it. Hooks skip languages without matching files; repositories with Go files need a root `go.mod` or `go.work`.
 
-The Markdown hooks `unbold` and `unslop-prose` build with Cargo during hook installation, so they need a Rust toolchain. The `cargo-fmt` and `cargo-clippy` hooks also require a root `Cargo.toml` and the Clippy and rustfmt components
+The Markdown hook `unbold` builds with Cargo during hook installation, so it needs a Rust toolchain. The `cargo-fmt` and `cargo-clippy` hooks also require a root `Cargo.toml` and the Clippy and rustfmt components
 (`rustup component add clippy rustfmt`). They use the consuming repository’s selected toolchain and do not install one. Cargo checks the workspace’s default feature set; mutually exclusive features are not enabled together. Standard Clippy checks
 cover correctness, suspicious code, complexity, style, and performance. See [Clippy usage](https://doc.rust-lang.org/clippy/usage.html) and [threshold configuration](https://doc.rust-lang.org/clippy/lint_configuration.html).
 
 Keep `example_conf/` current whenever the hooks or their configuration change. The release command updates its revision, and CI tests the copied setup.
-
-## Unslop
-
-The `unslop-prose` hook runs `unslop`, a deterministic prose linter written in Rust. It evaluates the text in front of it rather than guessing whether a person or model wrote it. Prek builds the native executable with Cargo during hook installation and runs independent file batches in parallel.
-
-The catalogue contains 25 rules across the recommended and strict presets for:
-
-- removable filler and redundant phrases;
-- vague attribution and promotional wording;
-- repeated contrast scaffolding and staged questions;
-- repeated sentence, paragraph, and transition openings;
-- loaded-word repetition;
-- short-sentence runs and optional rhythm checks;
-- em-dash, bold, parenthetical, and heading density;
-- pasted chatbot citation or UI residue.
-
-The recommended preset disables em-dash density, three-item-list density, question density, question-answer turns, short-sentence runs, parenthetical density, heading density, uniform sentence lengths, and loaded-word repetition. These checks often flag legitimate
-reference documents and interview question banks. Strict enables them as informational review suggestions, not required edits. Do not mechanically replace punctuation, remove useful headings, or paraphrase source quotations to satisfy them.
-
-The linter preserves source positions while ignoring code fences, inline code, LaTeX math (`\(...\)`, `\[...\]`, `$...$`, and `$$...$$`), URLs, front matter, comments, blockquotes, tables, link destinations, and MDX tags. Equation
-references such as `(CW5)` do not count as parenthetical asides. Repetition rules reset at headings so API reference sections can use a consistent template without being mistaken for monotonous prose. By default, warnings and errors fail
-the hook; informational findings do not. `--fail-level info` explicitly makes advisory findings blocking. Use `--fail-level none` for an editorial review that never fails on findings.
-
-Use `.unslop.json` for repository-specific tuning. An example lives at `.unslop.example.json`.
-
-```json
-{
-  "preset": "recommended",
-  "fail_level": "warning",
-  "rules": {
-    "density.em-dash": {
-      "severity": "info",
-      "max": 5,
-      "window_words": 500
-    },
-    "phrase.marketing-language": "off"
-  }
-}
-```
-
-Local suppressions are available when repetition or phrasing is deliberate:
-
-```markdown
-<!-- unslop-disable-next-line rhetoric.negative-parallelism -->
-The quoted line stays exactly as written.
-
-<!-- unslop-disable repetition.* -->
-This section deliberately uses anaphora.
-<!-- unslop-enable repetition.* -->
-```
-
-Direct CLI usage after the hook environment is installed:
-
-```sh
-unslop README.md docs/*.md
-unslop --preset strict README.md
-unslop --format json README.md
-unslop --list-rules
-```
-
-The calibration under `.ci/fixtures/unslop-prose/` includes a deliberately bloated coffee article and a revised version. Tests require the noisy article to exercise structural rules and the revised article to produce no findings.
 
 ## Tool versions and configuration
 
@@ -144,8 +81,7 @@ unittest-to-pytest conversion (`PT009`, `PT027`). These exclusions apply even wh
 available. The copied `ruff.toml` enables them and includes the same exclusions for direct Ruff runs.
 
 Project-local files such as `.oxfmtrc.jsonc` and `ruff.toml` control their respective tools. `ruff-check` always enables `SIM102` and preview rule `PLR1702`, allowing at most three nested blocks. The `oxlint` hook extends this repository's
-`.oxlintrc.json` with the consumer's root Oxlint config, allowing local overrides of the vendored [anti-slop](https://github.com/dmmulroy/anti-slop) and built-in rules. Hook arguments are passed to Oxlint. The Markdown `unslop-prose` hook is
-separate from that JavaScript policy.
+`.oxlintrc.json` with the consumer's root Oxlint config, allowing local overrides of the vendored [anti-slop](https://github.com/dmmulroy/anti-slop) and built-in rules. Hook arguments are passed to Oxlint.
 
 ## Development
 
@@ -161,7 +97,7 @@ The GitHub workflow in `.github/workflows/ci.yml` prepares the tools and calls t
 uv run --no-sync python3 .ci/hook_checks.py
 ```
 
-The Rust `unbold` and `unslop` tools live under `prose/`; the Go `ys-gopls-check` wrapper lives under `ys-gopls-check/`. File-backed test inputs and expected output live under `.ci/fixtures/<hook>/`; each group has a `cases.json` manifest. Inputs use `.txt` so
+The Rust `unbold` tool lives under `prose/`; the Go `ys-gopls-check` wrapper lives under `ys-gopls-check/`. File-backed test inputs and expected output live under `.ci/fixtures/<hook>/`; each group has a `cases.json` manifest. Inputs use `.txt` so
 repository formatters do not rewrite deliberately invalid examples.
 
 The end-to-end suite installs hooks from the committed HEAD in a temporary consuming repository. It checks lint failures, formatter output, ignored files, code preservation, and clean second runs. Commit implementation changes before running it.

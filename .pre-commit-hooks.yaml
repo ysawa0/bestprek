@@ -61,15 +61,6 @@
   types: [markdown]
   require_serial: true
 
-- id: unslop-prose
-  name: unslop prose
-  description: "Lint Markdown prose for canned, repetitive, bloated, or mechanically over-polished writing"
-  entry: unslop
-  language: rust
-  language_version: stable
-  types: [markdown]
-  exclude: ^\.ci/fixtures/unslop-prose/coffee-before\.md$
-
 - id: markdown-length
   name: markdown length
   description: "Reject Markdown files over 20 KB (~5k tokens); configure with --max-kb"
