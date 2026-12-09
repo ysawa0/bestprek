@@ -80,7 +80,8 @@ The shared Ruff policy disables docstring rules (`D`, `DOC`), copyright headers 
 unittest-to-pytest conversion (`PT009`, `PT027`). These exclusions apply even when a consumer selects `ALL`; the hook preserves the consumer’s other ignored rules. Type annotations, correctness, security, and complexity checks remain
 available. The copied `ruff.toml` enables them and includes the same exclusions for direct Ruff runs.
 
-Project-local files such as `.oxfmtrc.jsonc` and `ruff.toml` control their respective tools. `ruff-check` always enables `SIM102` and preview rule `PLR1702`, allowing at most three nested blocks. The `oxlint` hook extends this repository's
+Project-local files such as `.oxfmtrc.jsonc` and `ruff.toml` control their respective tools. `ruff-check` always enables `SIM102`, `PLR1702` (at most three nested blocks), and curated Python correctness/style preview rules
+(`ASYNC119`, `B901`, `B903`, `B909`, `PLE1141`, `PLE4703`, `PLW0717`, `PLW3201`, `RUF027`, `RUF029`, `RUF039`, `RUF045`, `RUF052`, `RUF065`, `RUF066`, `RUF067`, `RUF072`, `RUF074`, `RUF075`). The `oxlint` hook extends this repository's
 `.oxlintrc.json` with the consumer's root Oxlint config, allowing local overrides of the vendored [anti-slop](https://github.com/dmmulroy/anti-slop) and built-in rules. Hook arguments are passed to Oxlint.
 
 ## Development
