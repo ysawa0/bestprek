@@ -27,6 +27,9 @@ Follow these steps when installing bestprek in a consuming repository, upgrading
 
    Keep the hooks relevant to the repository's languages. Oxlint loads the bundled policy; a consumer's root `.oxlintrc.json` or `.oxlintrc.jsonc` can override it. Go hooks require an appropriate root `go.mod` or `go.work`.
 
+   Install the matching coding standards from `stds/` at the consuming repository root as `CODING_STANDARDS.md` (consumed by `/code-review`): copy `stds/PYTHON.md` for Python repositories, `stds/GOLANG.md` for Go repositories, or merge matching
+   language files into one `CODING_STANDARDS.md` for multi-language repositories. On upgrades, merge updates from `stds/` while preserving intentional repo-specific rules.
+
 4. Set the consuming repository's bestprek `rev` to the resolved `bestprek_version`. Update any other bestprek version references in its setup instructions or CI configuration. Confirm that the example files and the pinned hook revision come from that same tag.
 
 5. Validate and prepare the updated setup. For a repository using the example's `prek.toml`, run:

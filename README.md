@@ -19,8 +19,8 @@ Pre-commit hooks
 - `gofumpt`: format Go
 - `goimports`: format Go and fix imports
 - `gopls-check`: run `gopls check` on Go files
-- `revive`: lint Go using `revive.toml`; the supplied config limits control-flow nesting to three levels using `max-control-nesting`. Revive counts `else if` nesting but does not count `range` loops.
-  It also checks redundant branches and statements, constant conditions, defer mistakes, value-receiver mutations, and unhandled errors, with cognitive complexity capped at 15.
+- `revive`: lint Go using `revive.toml`; the supplied config limits control-flow nesting to three levels (`max-control-nesting`) and cognitive complexity to 15. It checks redundant branches and statements, constant conditions, defer mistakes,
+  value-receiver mutations, marshal receivers, unhandled errors, unchecked type assertions, deep exits, builtin/import shadowing, error/context/time/package/receiver/var naming conventions, atomic/datarace/WaitGroup bugs, and struct tags.
 - `cargo-fmt`: format every Rust package in the current Cargo workspace
 - `cargo-clippy`: lint all workspace packages and targets, including tests and examples; reject compiler and Clippy warnings. Reject debug macros and unfinished `todo!` / `unimplemented!` code. Enable cognitive-complexity and nesting checks, configured through `clippy.toml`.
 - `shellcheck`: lint shell scripts
@@ -60,6 +60,8 @@ The directory contains:
 - `.oxfmtrc.jsonc`: JavaScript, TypeScript, and JSON formatting settings;
 - `.shellcheckrc`: optional ShellCheck checks except SC2250 (variable-brace style);
 - `.github/workflows/lint.yml`: the same hooks on pushes and pull requests.
+
+`stds/` provides language coding standards (`stds/PYTHON.md`, `stds/GOLANG.md`) covering non-deterministic review rules outside linter scope; copy the matching file to `CODING_STANDARDS.md` in consuming repositories.
 
 The Oxlint hook loads its bundled policy automatically, including all 18 custom rules. A consumer's root `.oxlintrc.json` or `.oxlintrc.jsonc` can override it. ShellCheck's SC1091 and SC2250 exclusions remain in force. Ruff retains the
 hook's explicit preview-rule policy and nesting limit. See [Ruff's formatter compatibility guidance](https://docs.astral.sh/ruff/formatter/#conflicting-lint-rules) for the formatting exclusions.
