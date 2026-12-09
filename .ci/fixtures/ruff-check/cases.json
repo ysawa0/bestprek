@@ -68,12 +68,20 @@
     "diagnostics": ["suspicious-eval-usage"]
   },
   {
-    "name": "pyproject-extends-bundled",
+    "name": "pyproject-config-replaces-bundled",
     "path": "sample.py",
     "input": "security.input.txt",
     "setup": {
-      "pyproject.toml": "[project]\nname = \"demo\"\nrequires-python = \">=3.12\"\n\n[tool.ruff.lint.extend-per-file-ignores]\n\"tests/**/*.py\" = [\"S101\"]\n"
-    },
-    "diagnostics": ["suspicious-eval-usage"]
+      "pyproject.toml": "[project]\nname = \"demo\"\nrequires-python = \">=3.12\"\n\n[tool.ruff.lint]\nselect = [\"F\"]\n"
+    }
+  },
+  {
+    "name": "nested-config",
+    "path": "sub/sample.py",
+    "input": "security.input.txt",
+    "setup": {
+      "ruff.toml": "[lint]\nselect = [\"ALL\"]\n",
+      "sub/ruff.toml": "extend = \"../ruff.toml\"\n\n[lint]\nextend-ignore = [\"S307\"]\n"
+    }
   }
 ]

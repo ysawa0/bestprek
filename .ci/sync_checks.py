@@ -75,7 +75,11 @@ def _test_upgrade_preserves_local_and_prunes_retired(base: Path) -> None:
     (repo / ".unslop.json").write_text("{}\n", encoding="utf-8")
     (repo / "CODING_STANDARDS.md").write_text("# Custom\n", encoding="utf-8")
     (repo / "prek.toml").write_text(
-        '[[repos]]\nrepo = "https://github.com/ysawa0/bestprek"\nrev = "1.40"\n\n[[repos.hooks]]\nid = "unslop-prose"\n\n[[repos.hooks]]\nid = "ruff-check"\n\n[[repos]]\nrepo = "local"\n\n[[repos.hooks]]\nid = "custom-check"\nname = "custom"\nentry = "true"\nlanguage = "system"\n',
+        (
+            '[[repos]]\nrepo = "https://github.com/ysawa0/bestprek"\nrev = "1.40"\n\n[[repos.hooks]]\nid = "unslop-prose"\n\n[[repos.hooks]]\nid = "ruff-check"\n\n'
+            '[[repos.hooks]]\nid = "skill-length"\nexclude = "^skills/notes\\\\.md$"\n\n'
+            '[[repos]]\nrepo = "local"\n\n[[repos.hooks]]\nid = "custom-check"\nname = "custom"\nentry = "true"\nlanguage = "system"\n'
+        ),
         encoding="utf-8",
     )
     _run_sync(repo)
@@ -84,6 +88,8 @@ def _test_upgrade_preserves_local_and_prunes_retired(base: Path) -> None:
         raise AssertionError(f"unexpected upgraded hooks: {ids}")
     if (repo / ".unslop.json").exists():
         raise AssertionError(".unslop.json should be removed")
+    if "skill-length" in ids or ids.count("skill-size") != 1 or 'id = "skill-size"\nexclude = "^skills/notes\\\\.md$"' not in (repo / "prek.toml").read_text(encoding="utf-8"):
+        raise AssertionError(f"skill-length must be renamed to skill-size with its exclude kept: {ids}")
     if "custom-check" not in (repo / "prek.toml").read_text(encoding="utf-8"):
         raise AssertionError("local hooks must be preserved on upgrade")
     if (repo / "CODING_STANDARDS.md").read_text(encoding="utf-8") != "# Custom\n":

@@ -9,7 +9,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REPOSITORY_URL = "https://github.com/ysawa0/bestprek"
-RETIRED_HOOKS = frozenset({"unslop-prose", "skill-length"})
+RETIRED_HOOKS = frozenset({"unslop-prose"})
+# Renamed hooks keep their block, including exclude and args.
+RENAMED_HOOKS = {"skill-length": "skill-size"}
 RETIRED_FILES = (".unslop.json",)
 SKIP_DIRS = frozenset(
     {
@@ -163,10 +165,14 @@ def _upgrade_prek(existing_text: str, example_text: str, version: str, desired: 
         updated_header = _REV_RE.sub(rf"\g<1>{version}\g<2>", header.rstrip(), count=1)
         kept: list[str] = []
         present: set[str] = set()
-        for block in hook_blocks:
-            hid = _hook_id(block)
+        for original in hook_blocks:
+            hid = _hook_id(original)
             if hid in RETIRED_HOOKS:
                 continue
+            block = original
+            if hid in RENAMED_HOOKS:
+                hid = RENAMED_HOOKS[hid]
+                block = _HOOK_ID_RE.sub(f'id = "{hid}"', original, count=1)
             if hid is not None:
                 present.add(hid)
             kept.append(block.rstrip())
