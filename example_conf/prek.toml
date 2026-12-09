@@ -16,7 +16,7 @@ args = ["--allow-multiple-documents"]
 
 [[repos]]
 repo = "https://github.com/ysawa0/bestprek"
-rev = "1.47"
+rev = "1.48"
 
 [[repos.hooks]]
 id = "oxfmt"
@@ -39,11 +39,11 @@ id = "markdown-length"
 
 [[repos.hooks]]
 id = "core-doc-size"
-# args = ["--max-agents-kb", "3", "--max-readme-kb", "4", "--max-skill-kb", "4"]
+# args = ["--max-agents-kb", "3", "--max-readme-kb", "4"]
 
 [[repos.hooks]]
-id = "skill-length"
-# args = ["--max-ref-kb", "12"]
+id = "skill-size"
+# args = ["--max-kb", "4", "--max-ref-kb", "12"]
 
 [[repos.hooks]]
 id = "markdown-width"

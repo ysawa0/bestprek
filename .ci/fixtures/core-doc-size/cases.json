@@ -33,19 +33,6 @@
     "diagnostics": ["README.md: 5 KB, over the 4 KB limit (~1k tokens).", "Why: readers and agents open it first", "Fix: keep a high-level overview"]
   },
   {
-    "name": "skill-at-limit",
-    "path": ".claude/skills/demo/SKILL.md",
-    "input": "chunk.input.txt",
-    "repeat": 512
-  },
-  {
-    "name": "skill-over-limit",
-    "path": ".claude/skills/demo/SKILL.md",
-    "input": "chunk.input.txt",
-    "repeat": 513,
-    "diagnostics": ["SKILL.md: 5 KB, over the 4 KB limit (~1k tokens).", "Why: an agent loads the whole SKILL.md", "split detail into files in a references/ directory"]
-  },
-  {
     "name": "readme-custom-limit",
     "path": "README.md",
     "input": "chunk.input.txt",
@@ -55,6 +42,12 @@
   {
     "name": "other-markdown",
     "path": "docs/guide.md",
+    "input": "chunk.input.txt",
+    "repeat": 2000
+  },
+  {
+    "name": "skill-md-ignored",
+    "path": ".claude/skills/demo/SKILL.md",
     "input": "chunk.input.txt",
     "repeat": 2000
   }

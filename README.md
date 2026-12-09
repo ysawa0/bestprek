@@ -12,8 +12,8 @@ Pre-commit hooks
 - `unbold`: strip Markdown bold markers in place while preserving code and escaped punctuation
 - `markdown-width`: reject Markdown prose lines over 300 characters, skipping table rows; configure with `--max-chars`
 - `markdown-length`: reject Markdown files over 20 KB, roughly 5k tokens; configure with `--max-kb`
-- `core-doc-size`: reject `AGENTS.md` and `CLAUDE.md` over 3 KB, and `README.md` and `SKILL.md` over 4 KB; configure with `--max-agents-kb`, `--max-readme-kb`, and `--max-skill-kb`
-- `skill-length`: reject Markdown other than `SKILL.md` in a `skills/` directory over 12 KB; configure with `--max-ref-kb`
+- `core-doc-size`: reject `AGENTS.md` and `CLAUDE.md` over 3 KB, and `README.md` over 4 KB; configure with `--max-agents-kb` and `--max-readme-kb`
+- `skill-size`: reject `SKILL.md` over 4 KB and other Markdown in a `skills/` directory over 12 KB; configure with `--max-kb` and `--max-ref-kb`
 - `markdown-links`: check that local Markdown link and image targets exist
 - `code-length`: reject code files over 1,000 lines; configure with `--max-lines`
 - `directory-file-count`: reject subdirectories with more than 20 tracked files; configure with `--max-files`

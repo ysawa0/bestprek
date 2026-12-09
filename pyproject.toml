@@ -15,7 +15,7 @@ dependencies = [
 [project.scripts]
 ys-ruff = "pyhooks.ruff:main"
 ys-markdown-length = "pyhooks.file_length:markdown"
-ys-skill-length = "pyhooks.file_length:skill"
+ys-skill-size = "pyhooks.file_length:skill"
 ys-core-doc-size = "pyhooks.file_length:core_doc"
 ys-markdown-width = "pyhooks.markdown_width:main"
 ys-code-length = "pyhooks.file_length:code"

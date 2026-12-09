@@ -36,7 +36,7 @@ CORE_HOOKS = frozenset(
     }
 )
 LANGUAGE_HOOKS: dict[str, tuple[str, ...]] = {
-    "skills": ("skill-length",),
+    "skills": ("skill-size",),
     "python": ("ruff-format", "ruff-check"),
     "js": ("oxfmt", "oxlint", "oxlint-fix"),
     "go": ("goimports", "gofumpt", "gopls-check", "revive"),
