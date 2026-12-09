@@ -60,5 +60,20 @@
     "setup": {
       "ruff.toml": "[lint]\nselect = [\"ALL\"]\n"
     }
+  },
+  {
+    "name": "bundled-default",
+    "path": "sample.py",
+    "input": "security.input.txt",
+    "diagnostics": ["suspicious-eval-usage"]
+  },
+  {
+    "name": "pyproject-extends-bundled",
+    "path": "sample.py",
+    "input": "security.input.txt",
+    "setup": {
+      "pyproject.toml": "[project]\nname = \"demo\"\nrequires-python = \">=3.12\"\n\n[tool.ruff.lint.extend-per-file-ignores]\n\"tests/**/*.py\" = [\"S101\"]\n"
+    },
+    "diagnostics": ["suspicious-eval-usage"]
   }
 ]

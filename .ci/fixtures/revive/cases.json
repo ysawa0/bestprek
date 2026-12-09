@@ -168,5 +168,16 @@
     "setup": {
       "revive.toml": "[rule.cognitive-complexity]\narguments = [15]\n"
     }
+  },
+  {
+    "name": "bundled-default-rejects",
+    "path": "sample.go",
+    "input": "unhandled-error.input.txt",
+    "diagnostics": ["Unhandled error"]
+  },
+  {
+    "name": "bundled-default-allows-fmt-builder",
+    "path": "sample.go",
+    "input": "unhandled-error-allowed.input.txt"
   }
 ]

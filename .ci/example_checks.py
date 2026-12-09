@@ -16,9 +16,7 @@ REPOSITORY = "https://github.com/ysawa0/bestprek"
 
 
 def run(work: Path, *arguments: str, expected: int = 0, diagnostic: str = "") -> None:
-    environment = {
-        key: value for key, value in os.environ.items() if key != "GITHUB_ACTIONS"
-    }
+    environment = {key: value for key, value in os.environ.items() if key != "GITHUB_ACTIONS"}
     result = subprocess.run(
         ["prek", *arguments],
         cwd=work,
@@ -35,11 +33,7 @@ def run(work: Path, *arguments: str, expected: int = 0, diagnostic: str = "") ->
 def verify_config() -> str:
     config = tomllib.loads((EXAMPLE / "prek.toml").read_text())
     bundle = next(repo for repo in config["repos"] if repo["repo"] == REPOSITORY)
-    published = set(
-        re.findall(
-            r"^- id: (.+)$", (ROOT / ".pre-commit-hooks.yaml").read_text(), re.MULTILINE
-        )
-    )
+    published = set(re.findall(r"^- id: (.+)$", (ROOT / ".pre-commit-hooks.yaml").read_text(), re.MULTILINE))
     enabled = [hook["id"] for hook in bundle["hooks"]]
     if set(enabled) != published - {"unbold"} or len(enabled) != len(published) - 1:
         raise AssertionError("Example must enable each default hook exactly once")
@@ -62,10 +56,7 @@ def seed(work: Path) -> None:
     for target, source in sources.items():
         shutil.copyfile(FIXTURES / source, work / target)
     (work / "go.mod").write_text("module hooktest\n\ngo 1.25\n")
-    (work / "Cargo.toml").write_text(
-        '[package]\nname = "hooktest"\nversion = "0.1.0"\nedition = "2021"\n'
-        '\n[lib]\npath = "sample.rs"\n'
-    )
+    (work / "Cargo.toml").write_text('[package]\nname = "hooktest"\nversion = "0.1.0"\nedition = "2021"\n\n[lib]\npath = "sample.rs"\n')
     subprocess.run(["git", "add", "-A"], cwd=work, check=True)
 
 
@@ -99,16 +90,12 @@ def check_rejections(work: Path) -> None:
         shutil.copyfile(FIXTURES / source, path)
         run(work, "run", hook, "--files", target, expected=1, diagnostic=diagnostic)
         path.write_bytes(clean)
-        print(
-            f"PASS copied example: {hook} rejects its configured violation", flush=True
-        )
+        print(f"PASS copied example: {hook} rejects its configured violation", flush=True)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--published", action="store_true", help="Use the example's public release pin"
-    )
+    parser.add_argument("--published", action="store_true", help="Use the example's public release pin")
     args = parser.parse_args()
     version = verify_config()
     (ROOT / "tmp").mkdir(exist_ok=True)
@@ -116,15 +103,9 @@ def main() -> None:
         work = Path(directory)
         shutil.copytree(EXAMPLE, work, dirs_exist_ok=True)
         if not args.published:
-            revision = subprocess.check_output(
-                ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
-            ).strip()
+            revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
             path = work / "prek.toml"
-            path.write_text(
-                path.read_text()
-                .replace(REPOSITORY, str(ROOT))
-                .replace(f'rev = "{version}"', f'rev = "{revision}"')
-            )
+            path.write_text(path.read_text().replace(REPOSITORY, str(ROOT)).replace(f'rev = "{version}"', f'rev = "{revision}"'))
         subprocess.run(["git", "init", "-q", str(work)], check=True)
         seed(work)
         run(work, "validate-config", "prek.toml")

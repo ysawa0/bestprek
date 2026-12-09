@@ -1,4 +1,4 @@
-def visit(values):
+def visit(values: list[list[list[int]]]) -> None:
     for group in values:
         for row in group:
             for item in row:

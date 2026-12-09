@@ -1,6 +1,6 @@
 - id: ruff-check
   name: ruff check
-  description: "Run 'ruff check' for extremely fast Python linting"
+  description: "Run 'ruff check' with the bundled ruff policy"
   entry: ys-ruff check --force-exclude
   language: python
   types_or: [python, pyi, jupyter]
@@ -13,7 +13,7 @@
 
 - id: ruff-format
   name: ruff format
-  description: "Run 'ruff format' for extremely fast Python formatting"
+  description: "Run 'ruff format' with the bundled ruff policy"
   entry: ys-ruff format --force-exclude
   language: python
   types_or: [python, pyi, jupyter]
@@ -146,8 +146,8 @@
 
 - id: revive
   name: revive
-  description: "Lint Go with Revive and the project's revive.toml"
-  entry: revive -set_exit_status -config revive.toml
+  description: "Lint Go with Revive and the bundled revive policy"
+  entry: ys-revive -set_exit_status
   language: golang
   language_version: "1.26.5"
   additional_dependencies: ["github.com/mgechev/revive@v1.16.0"]
@@ -186,7 +186,7 @@
   name: cargo clippy
   description: "Lint all workspace packages and targets with Clippy; reject warnings"
   entry: cargo clippy --workspace --all-targets
-  args: ["--", "-D", "warnings", "-W", "clippy::cognitive_complexity", "-W", "clippy::excessive_nesting", "-W", "clippy::dbg_macro", "-W", "clippy::todo", "-W", "clippy::unimplemented"]
+  args: ["--", "-D", "warnings", "-W", "clippy::cognitive_complexity", "-W", "clippy::excessive_nesting", "-W", "clippy::dbg_macro", "-W", "clippy::todo", "-W", "clippy::unimplemented", "-W", "clippy::undocumented_unsafe_blocks", "-W", "clippy::mem_forget"]
   language: system
   files: '(^|/)(.*\.rs|Cargo\.(toml|lock)|\.?clippy\.toml|rust-toolchain(\.toml)?)$'
   pass_filenames: false

@@ -7,8 +7,8 @@ Pre-commit hooks
 - `oxfmt`: format JavaScript, JSX, TypeScript, TSX, and JSON
 - `oxlint`: lint JavaScript, JSX, TypeScript, and TSX with the bundled anti-slop policy
 - `oxlint-fix`: apply the `oxlint` policy's autofixes; manual stage, run with `prek run oxlint-fix --all-files`
-- `ruff-check`: lint Python and Jupyter files
-- `ruff-format`: format Python and Jupyter files
+- `ruff-check`: lint Python and Jupyter files with the bundled ruff policy
+- `ruff-format`: format Python and Jupyter files with the bundled ruff policy
 - `unbold`: strip Markdown bold markers in place while preserving code and escaped punctuation
 - `markdown-width`: reject Markdown prose lines over 300 characters, skipping table rows; configure with `--max-chars`
 - `markdown-length`: reject Markdown files over 20 KB, roughly 5k tokens; configure with `--max-kb`
@@ -20,7 +20,7 @@ Pre-commit hooks
 - `gofumpt`: format Go
 - `goimports`: format Go and fix imports
 - `gopls-check`: run `gopls check` on Go files
-- `revive`: lint Go using `revive.toml`, including nesting and cognitive-complexity limits
+- `revive`: lint Go with the bundled revive policy, including nesting and cognitive-complexity limits
 - `cargo-fmt`: format every Rust package in the current Cargo workspace
 - `cargo-clippy`: lint the Cargo workspace with Clippy and reject warnings, debug macros, and unfinished code
 - `shellcheck`: lint shell scripts
@@ -30,12 +30,10 @@ Pre-commit hooks
 
 Agents installing or upgrading a consuming repository should follow [INSTALL.md](INSTALL.md).
 
-Install Prek with `brew install prek`, copy `example_conf/` (including hidden files) into the repository root, keep the hooks you need, then run:
+Install Prek with `brew install prek`, then run `bestprek-sync` from the target repository root:
 
 ```sh
-cp -R /path/to/bestprek/example_conf/. /path/to/your-repo/
-cd /path/to/your-repo
-prek install --prepare-hooks
+uvx --from git+https://github.com/ysawa0/bestprek bestprek-sync
 prek run --all-files
 ```
 

@@ -32,6 +32,10 @@ arguments = [3]
 [rule.modifies-value-receiver]
 
 [rule.unhandled-error]
+arguments = [
+  "^fmt\\.(F?Print|F?Printf|F?Println)$",
+  "^(bytes\\.Buffer|strings\\.Builder)\\.Write(Byte|Rune|String)?$",
+]
 
 [rule.cognitive-complexity]
 arguments = [15]

@@ -1,35 +1,37 @@
 # Configuration
 
-## Example config
+## Example config and bundled policies
 
-`example_conf/` contains:
+`example_conf/` contains only the files consuming repositories may copy:
 
 - `prek.toml`: default hooks plus whitespace and large-file checks; add `unbold` explicitly to use it;
-- `ruff.toml`: Ruff's `ALL` rule set, with boilerplate requirements and formatter conflicts excluded;
-- `revive.toml`: Revive rules, required by the `revive` hook;
 - `clippy.toml`: Rust cognitive-complexity and nesting limits of 15 and 3; Clippy counts Rust block nesting, so its nesting score differs from Ruff and Revive;
 - `.oxfmtrc.jsonc`: JavaScript, TypeScript, and JSON formatting settings;
 - `.shellcheckrc`: optional ShellCheck checks except SC2250 (variable-brace style);
 - `.github/workflows/lint.yml`: the same hooks on pushes and pull requests.
 
-`stds/` provides language coding standards (`stds/PYTHON.md`, `stds/GOLANG.md`) covering non-deterministic review rules outside linter scope; copy the matching file to `CODING_STANDARDS.md` in consuming repositories.
+`ruff`, `revive`, and `oxlint` bundle their default policies inside `bestprek` so `rev` bumps propagate updates automatically:
 
-The Oxlint hook loads its bundled policy automatically, including all 18 custom rules. A consumer's root `.oxlintrc.json` or `.oxlintrc.jsonc` can override it. ShellCheck's SC1091 and SC2250 exclusions remain in force. Ruff retains the
-hook's explicit preview-rule policy and nesting limit. See [Ruff's formatter compatibility guidance](https://docs.astral.sh/ruff/formatter/#conflicting-lint-rules) for the formatting exclusions.
+- **`ruff-check` / `ruff-format` (`ys-ruff`)**: bundles `pyhooks/ruff.toml` (`ALL` rule set, `line-length = 300`, `max-nested-blocks = 3`, double quotes). If a consumer defines `ruff.toml`, `.ruff.toml`, or `[tool.ruff]` in `pyproject.toml`, `ys-ruff`
+  extends the bundled policy with it (unless `extend` or `--config` is already set).
+- **`revive` (`ys-revive`)**: embeds root `revive.toml` and uses it whenever the consumer has no local `revive.toml` (and no `-config` flag).
+- **`oxlint` (`ys-oxlint`)**: loads bundled `.oxlintrc.json` (including all 18 custom `anti-slop` rules) and extends it with any consumer `.oxlintrc.json` or `.oxlintrc.jsonc`.
+
+`stds/` provides language coding standards (`PYTHON.md`, `GOLANG.md`, `TYPESCRIPT.md`, `RUST.md`) for non-deterministic `/code-review` rules; `bestprek-sync` copies or merges the matching files to `CODING_STANDARDS.md`.
 
 Because this hook repository is public, local and CI runs do not need GitHub credentials or repository secrets to fetch it. Hooks skip languages without matching files; repositories with Go files need a root `go.mod` or `go.work`.
 
 The Markdown hook `unbold` builds with Cargo during hook installation, so it needs a Rust toolchain. The `cargo-fmt` and `cargo-clippy` hooks also require a root `Cargo.toml` and the Clippy and rustfmt components
-(`rustup component add clippy rustfmt`). They use the consuming repository’s selected toolchain and do not install one. Cargo checks the workspace’s default feature set; mutually exclusive features are not enabled together. Standard Clippy checks
-cover correctness, suspicious code, complexity, style, and performance. See [Clippy usage](https://doc.rust-lang.org/clippy/usage.html) and [threshold configuration](https://doc.rust-lang.org/clippy/lint_configuration.html).
+(`rustup component add clippy rustfmt`). They use the consuming repository’s selected toolchain and do not install one. Standard Clippy checks cover correctness, suspicious code, complexity, style, and performance. See
+[Clippy usage](https://doc.rust-lang.org/clippy/usage.html) and [threshold configuration](https://doc.rust-lang.org/clippy/lint_configuration.html).
 
-Keep `example_conf/` current whenever the hooks or their configuration change. The release command updates its revision, and CI tests the copied setup.
+Keep `example_conf/` and `stds/` current whenever hooks or policies change. The release command updates the revision, and CI tests both the copied example and `bestprek-sync`.
 
 ## Hook details
 
-- `revive`: lint Go using `revive.toml`; the supplied config limits control-flow nesting to three levels (`max-control-nesting`) and cognitive complexity to 15. It checks redundant branches and statements, constant conditions, defer mistakes,
-  value-receiver mutations, marshal receivers, unhandled errors, unchecked type assertions, deep exits, builtin/import shadowing, error/context/time/package/receiver/var naming conventions, atomic/datarace/WaitGroup bugs, and struct tags.
-- `cargo-clippy`: lint all workspace packages and targets, including tests and examples; reject compiler and Clippy warnings. Reject debug macros and unfinished `todo!` / `unimplemented!` code. Enable cognitive-complexity and nesting checks, configured through `clippy.toml`.
+- `revive`: enforces `max-control-nesting` (3), `cognitive-complexity` (15), redundant branches/statements, defer mistakes, value-receiver and marshal-receiver checks, `unhandled-error` (allowlisting `fmt.Print*`/`fmt.Fprint*`,
+  `strings.Builder.Write*`, and `bytes.Buffer.Write*`), unchecked type assertions, deep exits, builtin/import shadowing, error/context/time/naming conventions, atomic/datarace/WaitGroup bugs, and struct tags.
+- `cargo-clippy`: lints all workspace packages and targets with `-D warnings`, rejecting debug macros, `todo!`/`unimplemented!`, undocumented `unsafe` blocks, `mem::forget`, and cognitive-complexity/nesting limits via `clippy.toml`.
 
 `markdown-width` honors ESLint-style suppression comments, scoped by hook id:
 
@@ -45,10 +47,6 @@ Directives must open an HTML comment. Separate several hook ids with commas, or 
 
 The release tag pins each hook implementation and its tool version. Prek creates isolated Python, Node, Go, and Rust environments and prepares the required tools on first use.
 
-The shared Ruff policy disables docstring rules (`D`, `DOC`), copyright headers (`CPY001`), print bans (`T201`), exception-message formatting (`EM`, `TRY003`), forced absolute imports (`TID252`), required `__init__.py` files (`INP001`), and
-unittest-to-pytest conversion (`PT009`, `PT027`). These exclusions apply even when a consumer selects `ALL`; the hook preserves the consumer’s other ignored rules. Type annotations, correctness, security, and complexity checks remain
-available. The copied `ruff.toml` enables them and includes the same exclusions for direct Ruff runs.
-
-Project-local files such as `.oxfmtrc.jsonc` and `ruff.toml` control their respective tools. `ruff-check` always enables `SIM102`, `PLR1702` (at most three nested blocks), and curated Python correctness/style preview rules
-(listed in `.pre-commit-hooks.yaml`). The `oxlint` hook extends this repository's
-`.oxlintrc.json` with the consumer's root Oxlint config, allowing local overrides of the vendored [anti-slop](https://github.com/dmmulroy/anti-slop) and built-in rules. Hook arguments are passed to Oxlint.
+The shared Ruff policy disables docstring rules (`D`, `DOC`), copyright headers (`CPY001`), print bans (`T201`), exception-message formatting (`EM`, `TRY003`), forced absolute imports (`TID252`), required `__init__.py` files (`INP001`),
+unittest-to-pytest conversion (`PT009`, `PT027`), safe subprocess list/path checks (`S603`, `S606`, `S607`), and formatter conflicts. These exclusions apply even when a consumer selects `ALL` or overrides `ignore`. `ruff-check` also enables
+`SIM102`, `PLR1702` (max 3 nested blocks), and the curated preview rules listed in `.pre-commit-hooks.yaml`.

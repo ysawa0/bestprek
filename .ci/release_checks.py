@@ -35,11 +35,7 @@ def main() -> None:
         )
         if result.returncode == 0 or "prek.toml" not in result.stderr:
             raise AssertionError("Release preparation must reject a mismatched example")
-        changed = [
-            path.name
-            for path, original in inputs.items()
-            if path.read_bytes() != original
-        ]
+        changed = [path.name for path, original in inputs.items() if path.read_bytes() != original]
         if changed:
             raise AssertionError(f"Failed release preparation changed {changed}")
         example.write_text(original)
@@ -49,21 +45,13 @@ def main() -> None:
             check=True,
         )
         lines = (work / "RELEASE").read_text().splitlines()
-        if (
-            lines[0] != "99.99"
-            or lines[1:] != (ROOT / "RELEASE").read_text().splitlines()[1:]
-        ):
-            raise AssertionError(
-                "Release preparation must preserve the upkeep instructions"
-            )
+        if lines[0] != "99.99" or lines[1:] != (ROOT / "RELEASE").read_text().splitlines()[1:]:
+            raise AssertionError("Release preparation must preserve the upkeep instructions")
         config = tomllib.loads(example.read_text())
         bundle = next(repo for repo in config["repos"] if repo["repo"] != "builtin")
         if bundle["rev"] != "99.99":
             raise AssertionError("Release preparation must update the copyable example")
-    print(
-        "PASS release preparation: failed validation preserves inputs; "
-        "example updated and upkeep note preserved"
-    )
+    print("PASS release preparation: failed validation preserves inputs; example updated and upkeep note preserved")
 
 
 if __name__ == "__main__":

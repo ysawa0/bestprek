@@ -12,3 +12,4 @@ uvx ty check pyhooks scripts .ci
 uv run --no-sync python3 .ci/hook_checks.py
 uv run --no-sync python3 .ci/example_checks.py
 uv run --no-sync python3 .ci/release_checks.py
+uv run --no-sync python3 .ci/sync_checks.py

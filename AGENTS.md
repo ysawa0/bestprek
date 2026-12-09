@@ -10,13 +10,9 @@ Cut new release after each atomic change. Keep `example_conf/` and `stds/` compl
 
 # Coding standards (`stds/`)
 
-`stds/` holds non-deterministic coding standards for `/code-review` (one file per language: `stds/PYTHON.md`, `stds/GOLANG.md`). Promote any deterministic check to a linter rule in this repo rather than adding it to `stds/`.
+`stds/` holds non-deterministic coding standards for `/code-review` (`PYTHON.md`, `GOLANG.md`, `TYPESCRIPT.md`, `RUST.md`). Promote deterministic checks to linter rules rather than adding them to `stds/`.
 
-When setting up or upgrading `bestprek` in a consuming repository, follow [INSTALL.md](INSTALL.md) and install the matching standards file at the consuming repository root as `CODING_STANDARDS.md`:
-
-- Python repo: copy `stds/PYTHON.md` to `CODING_STANDARDS.md`.
-- Go repo: copy `stds/GOLANG.md` to `CODING_STANDARDS.md`.
-- Multi-language repo: merge the matching `stds/<LANG>.md` files into a single `CODING_STANDARDS.md`.
+When setting up or upgrading `bestprek` in a consuming repository, follow [INSTALL.md](INSTALL.md) (or run `bestprek-sync`) so the matching `stds/<LANG>.md` is installed as `CODING_STANDARDS.md` at the repository root (merged for multi-language repos).
 
 # Testing
 

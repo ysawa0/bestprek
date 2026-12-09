@@ -15,15 +15,8 @@ def main() -> int:
         suppressed_lines = suppressed(lines, "markdown-width")
         for number, line in enumerate(lines, start=1):
             # Table rows cannot wrap, so only prose lines count.
-            if (
-                len(line) > args.max_chars
-                and number not in suppressed_lines
-                and not line.lstrip().startswith("|")
-            ):
-                print(
-                    f"{filename}:{number}: {len(line)} characters exceeds the limit of "
-                    f"{args.max_chars}. Create new lines or new sub-bullet points."
-                )
+            if len(line) > args.max_chars and number not in suppressed_lines and not line.lstrip().startswith("|"):
+                print(f"{filename}:{number}: {len(line)} characters exceeds the limit of {args.max_chars}. Create new lines or new sub-bullet points.")
                 failed = True
     return int(failed)
 

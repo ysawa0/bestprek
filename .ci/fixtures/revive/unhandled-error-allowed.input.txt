@@ -1,0 +1,14 @@
+package sample
+
+import (
+	"fmt"
+	"strings"
+)
+
+func ok() string {
+	var b strings.Builder
+	b.WriteString("hi")
+	b.WriteByte('!')
+	fmt.Println(b.String())
+	return b.String()
+}

@@ -21,6 +21,10 @@ ys-markdown-width = "pyhooks.markdown_width:main"
 ys-code-length = "pyhooks.file_length:code"
 ys-markdown-links = "pyhooks.markdown_links:main"
 ys-directory-file-count = "pyhooks.directory_count:main"
+bestprek-sync = "pyhooks.sync:main"
 
 [tool.setuptools]
 packages = ["pyhooks"]
+
+[tool.setuptools.package-data]
+pyhooks = ["ruff.toml"]
