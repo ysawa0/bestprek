@@ -1,16 +1,9 @@
 [
   {
-    "name": "skill-at-limit",
+    "name": "skill-md-skipped",
     "path": ".claude/skills/demo/SKILL.md",
     "input": "chunk.input.txt",
-    "repeat": 1024
-  },
-  {
-    "name": "skill-over-limit",
-    "path": ".claude/skills/demo/SKILL.md",
-    "input": "chunk.input.txt",
-    "repeat": 1025,
-    "diagnostics": ["SKILL.md: 9 KB, over the 8 KB limit (~2k tokens).", "Why: an agent loads the whole SKILL.md", "Fix: keep SKILL.md to when and how"]
+    "repeat": 2000
   },
   {
     "name": "reference-at-limit",

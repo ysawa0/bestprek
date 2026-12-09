@@ -68,9 +68,17 @@
   language: python
   types: [markdown]
 
+- id: core-doc-size
+  name: core doc size
+  description: "Reject AGENTS.md and CLAUDE.md over 3 KB, and README.md and SKILL.md over 4 KB; configure with --max-agents-kb, --max-readme-kb, and --max-skill-kb"
+  entry: ys-core-doc-size
+  language: python
+  types: [markdown]
+  files: (^|/)(AGENTS|CLAUDE|README|SKILL)\.md$
+
 - id: skill-length
   name: skill length
-  description: "Reject agent skill files over 8 KB for SKILL.md and 12 KB for other Markdown in a skills/ directory; configure with --max-kb and --max-ref-kb"
+  description: "Reject Markdown other than SKILL.md in a skills/ directory over 12 KB; configure with --max-ref-kb"
   entry: ys-skill-length
   language: python
   types: [markdown]

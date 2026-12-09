@@ -1,7 +1,12 @@
 # Cut new release
 
 Cut new release after each atomic change. Keep `example_conf/` and `stds/` complete and current when hooks, configs, or coding standards change. Dog food new changes: enable all new lints or new configurations in this repo.
-Run `make release VERSION=<version>` to update the release and example pin; CI verifies the copied setup.
+
+1. Update the local repository to the latest `main`.
+2. Update the repository's configs and `example_conf/` for the latest hook and tool versions.
+3. Write `.github/release-notes/<version>.md`.
+4. Run `make release VERSION=<version>` to update `RELEASE` and `example_conf/prek.toml`; check every config references the new release.
+5. Commit and push to `main`. CI runs the checks, then creates the GitHub release and tag; it is the sole publisher.
 
 # Coding standards (`stds/`)
 

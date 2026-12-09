@@ -1,0 +1,61 @@
+[
+  {
+    "name": "agents-at-limit",
+    "path": "AGENTS.md",
+    "input": "chunk.input.txt",
+    "repeat": 384
+  },
+  {
+    "name": "agents-over-limit",
+    "path": "AGENTS.md",
+    "input": "chunk.input.txt",
+    "repeat": 385,
+    "diagnostics": ["AGENTS.md: 4 KB, over the 3 KB limit (~768 tokens).", "Why: agents load it into context", "Fix: keep the rules every task needs"]
+  },
+  {
+    "name": "nested-claude-over-limit",
+    "path": "app/CLAUDE.md",
+    "input": "chunk.input.txt",
+    "repeat": 385,
+    "diagnostics": ["CLAUDE.md: 4 KB, over the 3 KB limit"]
+  },
+  {
+    "name": "readme-at-limit",
+    "path": "README.md",
+    "input": "chunk.input.txt",
+    "repeat": 512
+  },
+  {
+    "name": "readme-over-limit",
+    "path": "README.md",
+    "input": "chunk.input.txt",
+    "repeat": 513,
+    "diagnostics": ["README.md: 5 KB, over the 4 KB limit (~1k tokens).", "Why: readers and agents open it first", "Fix: keep a high-level overview"]
+  },
+  {
+    "name": "skill-at-limit",
+    "path": ".claude/skills/demo/SKILL.md",
+    "input": "chunk.input.txt",
+    "repeat": 512
+  },
+  {
+    "name": "skill-over-limit",
+    "path": ".claude/skills/demo/SKILL.md",
+    "input": "chunk.input.txt",
+    "repeat": 513,
+    "diagnostics": ["SKILL.md: 5 KB, over the 4 KB limit (~1k tokens).", "Why: an agent loads the whole SKILL.md", "split detail into files in a references/ directory"]
+  },
+  {
+    "name": "readme-custom-limit",
+    "path": "README.md",
+    "input": "chunk.input.txt",
+    "repeat": 513,
+    "args": ["--max-readme-kb", "12"]
+  },
+  {
+    "name": "other-markdown",
+    "path": "docs/guide.md",
+    "input": "chunk.input.txt",
+    "repeat": 2000
+  }
+]
