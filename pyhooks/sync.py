@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REPOSITORY_URL = "https://github.com/ysawa0/bestprek"
-RETIRED_HOOKS = frozenset({"unslop-prose"})
+RETIRED_HOOKS = frozenset({"unslop-prose", "skill-length"})
 RETIRED_FILES = (".unslop.json",)
 SKIP_DIRS = frozenset(
     {
