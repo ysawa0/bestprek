@@ -96,6 +96,31 @@ def _test_upgrade_preserves_local_and_prunes_retired(base: Path) -> None:
         raise AssertionError("existing CODING_STANDARDS.md should not be overwritten without --update-stds")
 
 
+# example_conf/ruff.toml as released in 1.43, which sync removes from consuming repositories.
+LEGACY_RUFF = """line-length = 300
+
+[lint]
+select = ["ALL"]
+# Skip boilerplate requirements and leave formatting to ruff-format.
+# https://docs.astral.sh/ruff/formatter/#conflicting-lint-rules
+ignore = [
+  "D", "DOC", "CPY001", "T201", "EM", "TRY003",
+  "TID252", "INP001", "PT009", "PT027",
+  "COM812", "COM819",
+  "E111", "E114", "E117", "ISC002",
+  "Q000", "Q001", "Q002", "Q003", "Q004", "W191",
+]
+
+[lint.pylint]
+max-nested-blocks = 3
+
+[format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true
+"""
+
+
 def _test_skip_legacy_and_nested(base: Path) -> None:
     repo = base / "skip-repo"
     nested = repo / "pkg"
@@ -103,8 +128,7 @@ def _test_skip_legacy_and_nested(base: Path) -> None:
     subprocess.run(["git", "init", "-q", str(repo)], check=True)
     (repo / "app.py").write_text("x = 1\n", encoding="utf-8")
     (repo / "README.md").write_text("# Demo\n", encoding="utf-8")
-    legacy = subprocess.run(["git", "-C", str(ROOT), "show", "1.43:example_conf/ruff.toml"], capture_output=True, check=True).stdout
-    (repo / "ruff.toml").write_bytes(legacy)
+    (repo / "ruff.toml").write_text(LEGACY_RUFF, encoding="utf-8")
     (repo / "revive.toml").write_text("# customized\n", encoding="utf-8")
     (repo / "prek.toml").write_text(
         '# bestprek-sync: skip markdown-width, code-length\n[[repos]]\nrepo = "https://github.com/ysawa0/bestprek"\nrev = "1.40"\n\n[[repos.hooks]]\nid = "ruff-check"\n',
