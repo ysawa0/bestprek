@@ -91,6 +91,14 @@
   language: python
   types: [markdown]
 
+- id: markdown-links-all
+  name: markdown links (all files)
+  description: "Check local Markdown link and image targets in every tracked Markdown file, so deleting or renaming a linked file fails; skip paths with --exclude REGEX"
+  entry: ys-markdown-links --all
+  language: python
+  pass_filenames: false
+  always_run: true
+
 - id: markdown-width
   name: markdown width
   description: "Reject Markdown prose lines over 300 characters, not counting link targets, URLs, code blocks, frontmatter, or table rows; configure with --max-chars"
