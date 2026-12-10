@@ -1,0 +1,25 @@
+[
+  {
+    "name": "existing-links",
+    "path": "other.md",
+    "input": "other.input.txt",
+    "siblings": 0,
+    "setup": { "docs/page.md": "[Target](target.md)\n", "docs/target.md": "target\n" }
+  },
+  {
+    "name": "dead-link-in-other-page",
+    "path": "other.md",
+    "input": "other.input.txt",
+    "siblings": 0,
+    "setup": { "docs/page.md": "[Gone](gone.md)\n" },
+    "diagnostics": ["docs/page.md: local link target not found: gone.md"]
+  },
+  {
+    "name": "excluded-path",
+    "path": "other.md",
+    "input": "other.input.txt",
+    "siblings": 0,
+    "setup": { "docs/page.md": "[Gone](gone.md)\n" },
+    "args": ["--exclude", "^docs/"]
+  }
+]
