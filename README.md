@@ -28,13 +28,6 @@ Pre-commit hooks
 
 ## Setup
 
-Agents installing or upgrading a consuming repository should follow [INSTALL.md](INSTALL.md).
-
-Install Prek with `brew install prek`, then run `bestprek-sync` from the target repository root:
-
-```sh
-uvx --from git+https://github.com/ysawa0/bestprek bestprek-sync
-prek run --all-files
-```
+Install Prek with `brew install prek`, then have an agent follow [INSTALL.md](INSTALL.md) to install or upgrade bestprek in a repository.
 
 See [docs/config.md](docs/config.md) for the example files, hook details, and tool requirements, and [docs/development.md](docs/development.md) to work on this repository.

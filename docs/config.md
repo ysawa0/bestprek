@@ -17,7 +17,7 @@
 - **`revive` (`ys-revive`)**: embeds root `revive.toml` and uses it whenever the consumer has no local `revive.toml` (and no `-config` flag).
 - **`oxlint` (`ys-oxlint`)**: loads bundled `.oxlintrc.json` (including all 18 custom `anti-slop` rules) and extends it with any consumer `.oxlintrc.json` or `.oxlintrc.jsonc`.
 
-`stds/` provides language coding standards (`PYTHON.md`, `GOLANG.md`, `TYPESCRIPT.md`, `RUST.md`) for non-deterministic `/code-review` rules; `bestprek-sync` copies or merges the matching files to `CODING_STANDARDS.md`.
+`stds/` provides language coding standards (`PYTHON.md`, `GOLANG.md`, `TYPESCRIPT.md`, `RUST.md`) for non-deterministic `/code-review` rules; [INSTALL.md](../INSTALL.md) copies or merges the matching files to `CODING_STANDARDS.md`.
 
 Because this hook repository is public, local and CI runs do not need GitHub credentials or repository secrets to fetch it. Hooks skip languages without matching files; repositories with Go files need a root `go.mod` or `go.work`.
 
@@ -25,7 +25,7 @@ The Markdown hook `unbold` builds with Cargo during hook installation, so it nee
 (`rustup component add clippy rustfmt`). They use the consuming repository’s selected toolchain and do not install one. Standard Clippy checks cover correctness, suspicious code, complexity, style, and performance. See
 [Clippy usage](https://doc.rust-lang.org/clippy/usage.html) and [threshold configuration](https://doc.rust-lang.org/clippy/lint_configuration.html).
 
-Keep `example_conf/` and `stds/` current whenever hooks or policies change. The release command updates the revision, and CI tests both the copied example and `bestprek-sync`.
+Keep `example_conf/` and `stds/` current whenever hooks or policies change. The release command updates the revision, and CI tests the copied example.
 
 ## Hook details
 
