@@ -27,7 +27,9 @@ Run from the consuming repository root, and run the snippets with `bash`.
    | Shell | `.sh`, `.bash`, `.zsh` | `shfmt`, `shellcheck` | `.shellcheckrc` | |
    | Skills | a `skills/` directory | `skill-size` | | |
 
-4. Upgrade: set `rev` to `$new` and apply everything that changed since the old `rev`. Add, rename, or drop hook ids as the diff and release notes say; a renamed hook keeps its `exclude` and `args`. Also add any hook from the step 3 table that the repository lacks without a comment explaining why.
+4. Upgrade: set `rev` to `$new` and apply everything that changed since the old `rev`.
+   - Add, rename, or drop hook ids as the diff and release notes say; a renamed hook keeps its `exclude` and `args`.
+   - Add any step 3 hook the repository lacks, unless step 1 rules it out; then add the comment instead.
 
    ```sh
    old=<current rev>
@@ -36,8 +38,8 @@ Run from the consuming repository root, and run the snippets with `bash`.
 
    Releases before 1.47 copied `ruff.toml` and `revive.toml` into repositories; bestprek now bundles both policies.
    - Delete a root copy that matches an earlier release (this snippet lists them), so the bundled policy applies.
-   - Delete a customized copy too when the bundled `pyhooks/ruff.toml` or root `revive.toml` already covers its changes.
-   - Keep a `ruff.toml` that nested Ruff configs `extend`.
+   - Delete a customized copy too when the bundled `tmp/bestprek/pyhooks/ruff.toml` or `tmp/bestprek/revive.toml` already covers its changes.
+   - Keep a `ruff.toml` that nested Ruff configs `extend`. A kept copy no longer gets policy updates, so merge in changes from the bundled file.
 
    ```sh
    git -C tmp/bestprek log --format=%h -- example_conf/ruff.toml example_conf/revive.toml | while read -r c; do
