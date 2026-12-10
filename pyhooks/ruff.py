@@ -97,26 +97,38 @@ def _ruff_args(arguments: list[str], cwd: Path, *, bundled: bool) -> list[str]:
     return [arguments[0], *extra, *arguments[1:]] if arguments else extra
 
 
+def _trailing_files(arguments: list[str]) -> list[str]:
+    """Return the file paths prek appends after the hook's options."""
+    files: list[str] = []
+    for arg in reversed(arguments[1:]):
+        if arg.startswith("-") or not Path(arg).is_file():
+            break
+        files.append(arg)
+    return files[::-1]
+
+
+def _run(arguments: list[str], cwd: Path, *, bundled: bool) -> int:
+    # Ruff's runtime scales with the files prek passes, so no timeout is set.
+    code = subprocess.run(["ruff", *_ruff_args(arguments, cwd, bundled=bundled)], check=False).returncode
+    # A process killed by a signal reports a negative code; map it the way a shell does so it still fails the hook.
+    return code if code >= 0 else 128 - code
+
+
 def main() -> int:
     arguments = sys.argv[1:]
     cwd = Path.cwd().resolve()
     if _has_explicit_config(arguments):
-        return subprocess.run(["ruff", *_ruff_args(arguments, cwd, bundled=False)], check=False).returncode
+        return _run(arguments, cwd, bundled=False)
+    files = _trailing_files(arguments)
+    options = arguments[: len(arguments) - len(files)]
+    # Two runs would write an --output-file twice and lint a directory argument twice, so those run once.
+    if not files or any(arg.startswith(("-o", "--output-file")) or Path(arg).is_dir() for arg in options[1:]):
+        return _run(arguments, cwd, bundled=not _has_config(cwd))
     # A config file passed with --config disables Ruff's per-directory discovery, so run files under a Ruff config
     # natively and pass the bundled policy only for files that no config governs.
-    files = [arg for arg in arguments[1:] if not arg.startswith("-") and Path(arg).is_file()]
-    if not files:
-        groups = [(arguments, not _has_config(cwd))]
-    else:
-        options = [arg for arg in arguments if arg not in files]
-        native = [f for f in files if _configured(Path(f), cwd)]
-        bare = [f for f in files if f not in native]
-        groups = [(options + group, bundled) for group, bundled in ((native, False), (bare, True)) if group]
-    status = 0
-    for args, bundled in groups:
-        # Ruff's runtime scales with the files prek passes, so no timeout is set.
-        status = max(status, subprocess.run(["ruff", *_ruff_args(args, cwd, bundled=bundled)], check=False).returncode)
-    return status
+    native = [f for f in files if _configured(Path(f), cwd)]
+    bare = [f for f in files if f not in native]
+    return max(_run(options + group, cwd, bundled=bundled) for group, bundled in ((native, False), (bare, True)) if group)
 
 
 if __name__ == "__main__":

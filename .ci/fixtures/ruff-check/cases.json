@@ -100,5 +100,16 @@
       "sub/ruff.toml": "[lint]\nselect = [\"F\"]\n"
     },
     "diagnostics": ["suspicious-eval-usage"]
+  },
+  {
+    "name": "split-native-and-bundled",
+    "path": "sample.py",
+    "input": "clean.input.txt",
+    "files": ["sub/other.py"],
+    "setup": {
+      "sub/ruff.toml": "[lint]\nselect = [\"D100\"]\n",
+      "sub/other.py": "y = 2\n"
+    },
+    "diagnostics": ["sub/other.py:1:1: D100"]
   }
 ]

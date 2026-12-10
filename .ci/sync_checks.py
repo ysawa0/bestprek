@@ -140,6 +140,15 @@ def _test_skip_legacy_and_nested(base: Path) -> None:
         raise AssertionError(f"skip comment not honored: {ids}")
     if (repo / "ruff.toml").exists() or not (repo / "revive.toml").exists():
         raise AssertionError("only unmodified legacy configs should be removed")
+    kept = base / "kept-repo"
+    (kept / "sub").mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", str(kept)], check=True)
+    (kept / "ruff.toml").write_text(LEGACY_RUFF, encoding="utf-8")
+    (kept / "sub" / "ruff.toml").write_text('extend = "../ruff.toml"\n', encoding="utf-8")
+    (kept / "sub" / "app.py").write_text("x = 1\n", encoding="utf-8")
+    _run_sync(kept)
+    if not (kept / "ruff.toml").exists():
+        raise AssertionError("a legacy ruff.toml that nested configs may extend must be kept")
     (nested / "main.py").write_text("y = 2\n", encoding="utf-8")
     _run_sync(nested)
     if (nested / "CODING_STANDARDS.md").exists():
@@ -150,6 +159,8 @@ def main() -> None:
     (ROOT / "tmp").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="sync-", dir=ROOT / "tmp") as directory:
         base = Path(directory)
+        # Make base its own repository so nested-project detection never sees this checkout.
+        subprocess.run(["git", "init", "-q", str(base)], check=True)
         _test_fresh_python(base)
         _test_fresh_multi_language(base)
         _test_upgrade_preserves_local_and_prunes_retired(base)

@@ -287,6 +287,11 @@ class SyncOptions:
     install: bool = True
 
 
+def _nested_ruff_configs(target: Path) -> list[str]:
+    nested = [path for path in _list_repo_files(target) if len(path.parts) > 1 and path.name in {"ruff.toml", ".ruff.toml", "pyproject.toml"}]
+    return [str(path) for path in nested if path.name != "pyproject.toml" or "[tool.ruff" in (target / path).read_text(encoding="utf-8")]
+
+
 def sync_repo(source: Path, target: Path, version: str, options: SyncOptions) -> None:
     languages = detect_languages(target)
     desired = _desired_hooks(languages)
@@ -308,9 +313,13 @@ def sync_repo(source: Path, target: Path, version: str, options: SyncOptions) ->
             removed.append(filename)
     for filename, hashes in LEGACY_COPIES.items():
         legacy = target / filename
-        if legacy.is_file() and hashlib.sha256(legacy.read_bytes()).hexdigest() in hashes:
-            legacy.unlink()
-            removed.append(filename)
+        if not legacy.is_file() or hashlib.sha256(legacy.read_bytes()).hexdigest() not in hashes:
+            continue
+        if filename == "ruff.toml" and (nested := _nested_ruff_configs(target)):
+            print(f"kept legacy ruff.toml: nested Ruff configs may extend it ({', '.join(nested)})")
+            continue
+        legacy.unlink()
+        removed.append(filename)
 
     copied = _sync_configs(source, target, languages, with_ci=options.with_ci, force=options.force)
     stds_status = _sync_standards(source, target, languages, update_stds=options.update_stds)

@@ -6,9 +6,10 @@ from pathlib import Path
 from pyhooks.directives import suppressed
 
 # Link targets do not count toward width: autolinks, bare URLs, and reference-definition targets.
-_AUTOLINK = re.compile(r"<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>|<[^\s<>@]+@[^\s<>]+>")
-_BARE_URL = re.compile(r"\b(?:[a-z][a-z0-9+.-]*://|www\.)[^\s<>]+", re.IGNORECASE)
-_REFERENCE_DEF = re.compile(r"^(\s{0,3}\[[^\]]+\]:)\s*\S.*$")
+_AUTOLINK = re.compile(r"<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>|<[^\s<>@]+@[^\s<>]+>", re.ASCII)
+_BARE_URL = re.compile(r"\b(?:[a-z][a-z0-9+.-]*://|www\.)[^\s<>]+", re.IGNORECASE | re.ASCII)
+# Footnotes ([^1]: text) are prose, not link targets.
+_REFERENCE_DEF = re.compile(r"^(\s{0,3}\[(?!\^)[^\]]+\]:)\s*\S.*$", re.ASCII)
 _SENTENCE_END = ".,;:!?*_~'\""
 _FENCE_MIN = 3
 
@@ -75,7 +76,7 @@ def _url_tail(match: re.Match[str]) -> str:
     return url[end:]
 
 
-def prose_width(line: str) -> int:
+def _prose_width(line: str) -> int:
     """Count characters, keeping link text but not link targets."""
     rest = _REFERENCE_DEF.sub(r"\1", line)
     kept: list[str] = []
@@ -100,7 +101,7 @@ def main() -> int:
         suppressed_lines = suppressed(lines, "markdown-width")
         skipped = _skipped(lines)
         for number, line in enumerate(lines, start=1):
-            width = prose_width(line)
+            width = _prose_width(line)
             if width > args.max_chars and number not in suppressed_lines and not skipped[number - 1]:
                 print(f"{filename}:{number}: {width} characters exceeds the limit of {args.max_chars}, not counting link targets, code blocks, frontmatter, or table rows. Create new lines or new sub-bullet points.")
                 failed = True

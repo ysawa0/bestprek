@@ -26,14 +26,16 @@ class Case(TypedDict):
     repeat: NotRequired[int]
     siblings: NotRequired[int]
     exclude: NotRequired[str]
+    # Setup files passed to the hook after path.
+    files: NotRequired[list[str]]
 
 
-def run(work: Path, hook: str, path: str) -> subprocess.CompletedProcess[str]:
+def run(work: Path, hook: str, *paths: str) -> subprocess.CompletedProcess[str]:
     # Keep fixture diagnostics stable instead of emitting GitHub annotations.
     environment = {key: value for key, value in os.environ.items() if key != "GITHUB_ACTIONS"}
     environment["NO_COLOR"] = "1"
     return subprocess.run(
-        ["prek", "run", hook, "--files", path],
+        ["prek", "run", hook, "--files", *paths],
         cwd=work,
         env=environment,
         text=True,
@@ -72,13 +74,14 @@ def check(work: Path, folder: Path, case: Case) -> None:
     before = (folder / case["input"]).read_bytes() * case.get("repeat", 1)
     expected = (folder / case["expected"]).read_bytes() if "expected" in case else before
     path.write_bytes(before)
-    subprocess.run(["git", "add", "--", case["path"]], cwd=work, check=True)
-    result = run(work, hook, case["path"])
+    paths = [case["path"], *case.get("files", [])]
+    subprocess.run(["git", "add", "--", *paths], cwd=work, check=True)
+    result = run(work, hook, *paths)
     assert_result(case, hook, result)
     if path.read_bytes() != expected:
         raise AssertionError(f"unexpected file contents: {path.read_bytes()!r}")
     if "expected" in case:
-        second = run(work, hook, case["path"])
+        second = run(work, hook, *paths)
         if second.returncode or path.read_bytes() != expected:
             raise AssertionError(f"formatter is not idempotent\n{second.stdout}{second.stderr}")
     print(f"PASS {hook}: {case['name']}", flush=True)
@@ -100,7 +103,7 @@ def run_case(work: Path, folder: Path, case: Case, repo: str, revision: str) -> 
     except AssertionError as exc:
         raise AssertionError(f"{folder.name}/{case['name']}: {exc}") from exc
     finally:
-        if "siblings" in case:
+        if "siblings" in case or "files" in case:
             subprocess.run(
                 [
                     "git",

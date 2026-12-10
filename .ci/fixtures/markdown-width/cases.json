@@ -50,5 +50,16 @@
     "path": "sample.md",
     "input": "link-text.input.txt",
     "diagnostics": ["sample.md:1: 312 characters exceeds the limit of 300"]
+  },
+  {
+    "name": "link-edges-at-limit",
+    "path": "sample.md",
+    "input": "edges.input.txt"
+  },
+  {
+    "name": "footnote-counted",
+    "path": "sample.md",
+    "input": "footnote.input.txt",
+    "diagnostics": ["sample.md:3: 306 characters exceeds the limit of 300"]
   }
 ]
