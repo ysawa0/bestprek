@@ -96,6 +96,32 @@ def _test_upgrade_preserves_local_and_prunes_retired(base: Path) -> None:
         raise AssertionError("existing CODING_STANDARDS.md should not be overwritten without --update-stds")
 
 
+def _test_skip_legacy_and_nested(base: Path) -> None:
+    repo = base / "skip-repo"
+    nested = repo / "pkg"
+    nested.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    (repo / "app.py").write_text("x = 1\n", encoding="utf-8")
+    (repo / "README.md").write_text("# Demo\n", encoding="utf-8")
+    legacy = subprocess.run(["git", "-C", str(ROOT), "show", "1.43:example_conf/ruff.toml"], capture_output=True, check=True).stdout
+    (repo / "ruff.toml").write_bytes(legacy)
+    (repo / "revive.toml").write_text("# customized\n", encoding="utf-8")
+    (repo / "prek.toml").write_text(
+        '# bestprek-sync: skip markdown-width, code-length\n[[repos]]\nrepo = "https://github.com/ysawa0/bestprek"\nrev = "1.40"\n\n[[repos.hooks]]\nid = "ruff-check"\n',
+        encoding="utf-8",
+    )
+    _run_sync(repo)
+    ids = _hook_ids(repo / "prek.toml")
+    if "markdown-width" in ids or "code-length" in ids or "markdown-length" not in ids:
+        raise AssertionError(f"skip comment not honored: {ids}")
+    if (repo / "ruff.toml").exists() or not (repo / "revive.toml").exists():
+        raise AssertionError("only unmodified legacy configs should be removed")
+    (nested / "main.py").write_text("y = 2\n", encoding="utf-8")
+    _run_sync(nested)
+    if (nested / "CODING_STANDARDS.md").exists():
+        raise AssertionError("nested projects must not get their own CODING_STANDARDS.md")
+
+
 def main() -> None:
     (ROOT / "tmp").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="sync-", dir=ROOT / "tmp") as directory:
@@ -103,7 +129,8 @@ def main() -> None:
         _test_fresh_python(base)
         _test_fresh_multi_language(base)
         _test_upgrade_preserves_local_and_prunes_retired(base)
-    print("PASS sync: fresh Python, multi-language merge, and upgrade preservation")
+        _test_skip_legacy_and_nested(base)
+    print("PASS sync: fresh Python, multi-language merge, upgrade preservation, skips, legacy configs, and nested projects")
 
 
 if __name__ == "__main__":

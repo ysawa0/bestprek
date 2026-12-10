@@ -83,5 +83,22 @@
       "ruff.toml": "[lint]\nselect = [\"ALL\"]\n",
       "sub/ruff.toml": "extend = \"../ruff.toml\"\n\n[lint]\nextend-ignore = [\"S307\"]\n"
     }
+  },
+  {
+    "name": "nested-config-without-root",
+    "path": "sub/sample.py",
+    "input": "security.input.txt",
+    "setup": {
+      "sub/ruff.toml": "[lint]\nselect = [\"ALL\"]\nextend-ignore = [\"S307\"]\n"
+    }
+  },
+  {
+    "name": "bundled-beside-nested-config",
+    "path": "sample.py",
+    "input": "security.input.txt",
+    "setup": {
+      "sub/ruff.toml": "[lint]\nselect = [\"F\"]\n"
+    },
+    "diagnostics": ["suspicious-eval-usage"]
   }
 ]

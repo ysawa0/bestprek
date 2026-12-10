@@ -23,7 +23,8 @@ repo = "local"
 [[repos.hooks]]
 id = "bestprek"
 name = "bestprek"
-entry = "sh -c 'prek try-repo \"$PWD\" --skip directory-file-count --skip markdown-width --skip unbold --files \"$@\"' --"
+# Hooks inherit git's GIT_INDEX_FILE and GIT_DIR, which break try-repo's clone in linked worktrees and during `git commit -a`.
+entry = "sh -c 'unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE; prek try-repo \"$PWD\" --skip directory-file-count --skip markdown-width --skip unbold --files \"$@\"' --"
 language = "system"
 require_serial = true
 

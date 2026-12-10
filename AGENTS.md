@@ -5,8 +5,9 @@ Cut new release after each atomic change. Keep `example_conf/` and `stds/` compl
 1. Update the local repository to the latest `main`.
 2. Update the repository's configs and `example_conf/` for the latest hook and tool versions.
 3. Write `.github/release-notes/<version>.md`.
-4. Run `make release VERSION=<version>` to update `RELEASE` and `example_conf/prek.toml`; check every config references the new release.
-5. Commit and push to `main`. CI runs the checks, then creates the GitHub release and tag; it is the sole publisher.
+4. Canary the change on one real consuming repository before releasing: `prek try-repo <this checkout> <hook-id> --all-files`, or `bestprek-sync --source <this checkout>`, and review its diff.
+5. Run `make release VERSION=<version>` to update `RELEASE` and `example_conf/prek.toml`; check every config references the new release.
+6. Commit and push to `main`. CI runs the checks, then creates the GitHub release and tag; it is the sole publisher.
 
 # Coding standards (`stds/`)
 

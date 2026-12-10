@@ -11,7 +11,9 @@ Run from the consuming repository root.
    Pass `--with-ci` to add `.github/workflows/lint.yml`, `--update-stds` to refresh an existing `CODING_STANDARDS.md`, or `--version <tag>` to pin a specific release. `ruff`, `revive`, and `oxlint` load bestprek's bundled policies automatically and
    use repo-local configs instead when present (`ruff.toml`, `.ruff.toml`, `[tool.ruff]`, `revive.toml`); `oxlint` extends its policy with `.oxlintrc.json`.
 
-2. Run every configured hook and fix issues within scope:
+   Sync adds every hook that matches the repository's languages. To keep one out, add `# bestprek-sync: skip <hook-id>, ...` to `prek.toml`.
+
+2. Run every configured hook and fix issues within scope. If a hook contradicts the repository's `AGENTS.md` or its own validator, stop and ask before rewriting content in bulk:
 
    ```sh
    prek run --all-files

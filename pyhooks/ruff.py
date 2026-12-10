@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-import os
 import re
+import subprocess
 import sys
 import tomllib
+from functools import cache
 from pathlib import Path
-from typing import NoReturn
 
 # Keep these off even when a consuming repository selects ALL or overrides ignore.
 IGNORED_RULES = (
@@ -67,17 +67,27 @@ def _infer_target_version(cwd: Path) -> str | None:
     return f"py3{match.group(1)}" if match else None
 
 
-def _has_local_config(cwd: Path) -> bool:
-    if (cwd / "ruff.toml").is_file() or (cwd / ".ruff.toml").is_file():
+@cache
+def _has_config(directory: Path) -> bool:
+    if (directory / "ruff.toml").is_file() or (directory / ".ruff.toml").is_file():
         return True
-    pyproject = cwd / "pyproject.toml"
+    pyproject = directory / "pyproject.toml"
     return pyproject.is_file() and "ruff" in tomllib.loads(pyproject.read_text(encoding="utf-8")).get("tool", {})
 
 
-def _ruff_args(arguments: list[str], cwd: Path) -> list[str]:
+def _configured(path: Path, root: Path) -> bool:
+    """Report whether a Ruff config in the file's directory or an ancestor up to root governs it."""
+    for directory in path.resolve().parents:
+        if _has_config(directory):
+            return True
+        if directory == root:
+            return False
+    return False
+
+
+def _ruff_args(arguments: list[str], cwd: Path, *, bundled: bool) -> list[str]:
     extra: list[str] = []
-    # A config file passed with --config disables ruff's per-directory discovery, so the bundled policy applies only to repositories without their own root config.
-    if not _has_explicit_config(arguments) and not _has_local_config(cwd):
+    if bundled:
         extra.append(f"--config={BUNDLED_CONFIG}")
         target = None if _has_target_version(arguments) else _infer_target_version(cwd)
         if target is not None:
@@ -87,5 +97,27 @@ def _ruff_args(arguments: list[str], cwd: Path) -> list[str]:
     return [arguments[0], *extra, *arguments[1:]] if arguments else extra
 
 
-def main() -> NoReturn:
-    os.execvp("ruff", ["ruff", *_ruff_args(sys.argv[1:], Path.cwd())])
+def main() -> int:
+    arguments = sys.argv[1:]
+    cwd = Path.cwd().resolve()
+    if _has_explicit_config(arguments):
+        return subprocess.run(["ruff", *_ruff_args(arguments, cwd, bundled=False)], check=False).returncode
+    # A config file passed with --config disables Ruff's per-directory discovery, so run files under a Ruff config
+    # natively and pass the bundled policy only for files that no config governs.
+    files = [arg for arg in arguments[1:] if not arg.startswith("-") and Path(arg).is_file()]
+    if not files:
+        groups = [(arguments, not _has_config(cwd))]
+    else:
+        options = [arg for arg in arguments if arg not in files]
+        native = [f for f in files if _configured(Path(f), cwd)]
+        bare = [f for f in files if f not in native]
+        groups = [(options + group, bundled) for group, bundled in ((native, False), (bare, True)) if group]
+    status = 0
+    for args, bundled in groups:
+        # Ruff's runtime scales with the files prek passes, so no timeout is set.
+        status = max(status, subprocess.run(["ruff", *_ruff_args(args, cwd, bundled=bundled)], check=False).returncode)
+    return status
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

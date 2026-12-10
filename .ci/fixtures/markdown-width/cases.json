@@ -34,5 +34,21 @@
     "input": "scoped.input.txt",
     "args": ["--max-chars", "5"],
     "diagnostics": ["sample.md:1: 6 characters exceeds the limit of 5", "sample.md:2: 51 characters exceeds the limit of 5", "sample.md:4: 8 characters exceeds the limit of 5", "sample.md:5: 50 characters exceeds the limit of 5", "sample.md:7: 9 characters exceeds the limit of 5"]
+  },
+  {
+    "name": "link-targets-skipped",
+    "path": "sample.md",
+    "input": "targets.input.txt"
+  },
+  {
+    "name": "frontmatter-and-code-skipped",
+    "path": "sample.md",
+    "input": "skipped.input.txt"
+  },
+  {
+    "name": "link-text-counted",
+    "path": "sample.md",
+    "input": "link-text.input.txt",
+    "diagnostics": ["sample.md:1: 312 characters exceeds the limit of 300"]
   }
 ]

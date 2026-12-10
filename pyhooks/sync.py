@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import shutil
 import subprocess
@@ -13,6 +14,26 @@ RETIRED_HOOKS = frozenset({"unslop-prose"})
 # Renamed hooks keep their block, including exclude and args.
 RENAMED_HOOKS = {"skill-length": "skill-size"}
 RETIRED_FILES = (".unslop.json",)
+# SHA-256 of unmodified configs that earlier releases copied into repositories; they would shadow the bundled policy.
+LEGACY_COPIES = {
+    "ruff.toml": frozenset(
+        {
+            "3f0e79cc7f5701e79f02a8b49ef6ba20bb229c02e104792eb94fa3ddc838d113",
+            "3f49d011ca0a3acec072f6b48240ca5930554642dab1889c4fc7543afe2d226a",
+            "6a86da10be3588155ef5b5504c332ceb39bf0bb9e40cd967e3e6bb6e8c98e372",
+            "7289ca17b047f82bc82e43d2d367cdd9430f9e8122a721c8cce82f1ecc136260",
+        }
+    ),
+    "revive.toml": frozenset(
+        {
+            "295ea2e2fff7e09e4ef3d2f0ef79dcf4e0fdaea36b3bebd61d744784df2c8fc8",
+            "6e1396be4513bee8d45f1e07eb4d39bd88afcc4c8784a233a7e705952ec5e608",
+            "af6837d64984d62fa264602faeb36b2cf30ad162ee7038088435b2bc46c29a22",
+        }
+    ),
+}
+# A "# bestprek-sync: skip <hook-id> ..." comment in prek.toml keeps sync from adding those hooks.
+_SKIP_RE = re.compile(r"(?m)^#\s*bestprek-sync:\s*skip\s+(.+)$")
 SKIP_DIRS = frozenset(
     {
         ".git",
@@ -154,6 +175,9 @@ def _render_fresh_prek(example_text: str, version: str, desired: set[str]) -> st
 
 def _upgrade_prek(existing_text: str, example_text: str, version: str, desired: set[str]) -> str:
     _, _, example_blocks = _example_hook_blocks(example_text)
+    skipped: set[str] = set()
+    for line in _SKIP_RE.findall(existing_text):
+        skipped.update(re.split(r"[\s,]+", line.strip()))
     sections = _split_repo_sections(existing_text)
     out_sections: list[str] = []
     for section in sections:
@@ -176,7 +200,7 @@ def _upgrade_prek(existing_text: str, example_text: str, version: str, desired: 
             if hid is not None:
                 present.add(hid)
             kept.append(block.rstrip())
-        added = [block for hid, block in example_blocks.items() if hid in desired and hid not in present]
+        added = [block for hid, block in example_blocks.items() if hid in desired - skipped and hid not in present]
         out_sections.append("\n\n".join([updated_header, *kept, *added]))
     return "\n\n".join(out_sections) + "\n"
 
@@ -221,7 +245,17 @@ def _sync_configs(source: Path, target: Path, languages: set[str], *, with_ci: b
     return copied
 
 
+def _root_standards(target: Path) -> Path | None:
+    """Return the CODING_STANDARDS.md at the root of the git repository containing target, if target is below it."""
+    result = subprocess.run(["git", "-C", str(target), "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=False, timeout=30)
+    root = Path(result.stdout.strip()).resolve()
+    standards = root / "CODING_STANDARDS.md"
+    return standards if result.returncode == 0 and root != target.resolve() and standards.is_file() else None
+
+
 def _sync_standards(source: Path, target: Path, languages: set[str], *, update_stds: bool) -> str:
+    if (root := _root_standards(target)) is not None:
+        return f"skipped (nested project; {root} applies)"
     rendered = _render_standards(source, languages)
     if rendered is None:
         return "skipped (no matching language stds)"
@@ -271,6 +305,11 @@ def sync_repo(source: Path, target: Path, version: str, options: SyncOptions) ->
         retired = target / filename
         if retired.is_file():
             retired.unlink()
+            removed.append(filename)
+    for filename, hashes in LEGACY_COPIES.items():
+        legacy = target / filename
+        if legacy.is_file() and hashlib.sha256(legacy.read_bytes()).hexdigest() in hashes:
+            legacy.unlink()
             removed.append(filename)
 
     copied = _sync_configs(source, target, languages, with_ci=options.with_ci, force=options.force)

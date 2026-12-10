@@ -93,7 +93,7 @@
 
 - id: markdown-width
   name: markdown width
-  description: "Reject Markdown lines over 300 characters; configure with --max-chars"
+  description: "Reject Markdown prose lines over 300 characters, not counting link targets, URLs, code blocks, frontmatter, or table rows; configure with --max-chars"
   entry: ys-markdown-width
   language: python
   types: [markdown]

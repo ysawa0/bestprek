@@ -10,7 +10,7 @@ Pre-commit hooks
 - `ruff-check`: lint Python and Jupyter files with the bundled ruff policy, or the repository's own Ruff config
 - `ruff-format`: format Python and Jupyter files with the same config
 - `unbold`: strip Markdown bold markers in place while preserving code and escaped punctuation
-- `markdown-width`: reject Markdown prose lines over 300 characters, skipping table rows; configure with `--max-chars`
+- `markdown-width`: reject Markdown prose lines over 300 characters, not counting link targets, URLs, code blocks, frontmatter, or table rows; configure with `--max-chars`
 - `markdown-length`: reject Markdown files over 20 KB, roughly 5k tokens; configure with `--max-kb`
 - `core-doc-size`: reject `AGENTS.md` and `CLAUDE.md` over 3 KB, and `README.md` over 4 KB; configure with `--max-agents-kb` and `--max-readme-kb`
 - `skill-size`: reject `SKILL.md` over 4 KB and other Markdown in a `skills/` directory over 12 KB; configure with `--max-kb` and `--max-ref-kb`
