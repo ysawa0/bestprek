@@ -19,7 +19,7 @@ Run from the consuming repository root, and run the snippets with `bash`.
 
    | Language | Detected by | Hooks | Copy from `example_conf/` | Standards |
    | --- | --- | --- | --- | --- |
-   | All | | builtin hooks, `markdown-length`, `core-doc-size`, `markdown-width`, `markdown-links`, `code-length`, `directory-file-count` | `.github/workflows/lint.yml` if the repository has workflows | |
+   | All | | builtin hooks, `markdown-length`, `core-doc-size`, `markdown-width`, `markdown-links-all`, `code-length`, `directory-file-count` | `.github/workflows/lint.yml` if the repository has workflows | |
    | Python | `.py`, `.pyi`, `.ipynb`, `pyproject.toml` | `ruff-format`, `ruff-check` | | `stds/PYTHON.md` |
    | JavaScript, TypeScript | `.js`, `.jsx`, `.ts`, `.tsx`, `package.json` | `oxfmt`, `oxlint`, `oxlint-fix` | `.oxfmtrc.jsonc` | `stds/TYPESCRIPT.md` |
    | Go | root `go.mod` or `go.work` | `goimports`, `gofumpt`, `gopls-check`, `revive` | | `stds/GOLANG.md` |

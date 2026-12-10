@@ -16,7 +16,7 @@ args = ["--allow-multiple-documents"]
 
 [[repos]]
 repo = "https://github.com/ysawa0/bestprek"
-rev = "1.53"
+rev = "1.54"
 
 [[repos.hooks]]
 id = "oxfmt"
@@ -50,7 +50,8 @@ id = "markdown-width"
 # args = ["--max-chars", "300"]
 
 [[repos.hooks]]
-id = "markdown-links"
+id = "markdown-links-all"
+# args = ["--exclude", "^vendor/"]
 
 [[repos.hooks]]
 id = "code-length"
