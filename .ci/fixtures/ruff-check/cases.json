@@ -107,9 +107,9 @@
     "input": "clean.input.txt",
     "files": ["sub/other.py"],
     "setup": {
-      "sub/ruff.toml": "[lint]\nselect = [\"D100\"]\n",
-      "sub/other.py": "y = 2\n"
+      "sub/ruff.toml": "line-length = 20\n\n[lint]\nselect = [\"E501\"]\n",
+      "sub/other.py": "value = \"a long string literal\"\n"
     },
-    "diagnostics": ["sub/other.py:1:1: D100"]
+    "diagnostics": ["line-too-long", "sub/other.py:1:21"]
   }
 ]
