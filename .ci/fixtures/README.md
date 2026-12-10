@@ -30,4 +30,4 @@ Without `expected`, file contents must remain byte-for-byte unchanged. The defau
 
 Payloads use `.txt` to keep repository hooks from formatting deliberate errors.
 
-The suite checks all 21 published hooks and has accepted and rejected examples for all 18 custom Oxlint rules. Coverage checks require a fixture group for each published hook and a rejection fixture for each enabled custom Oxlint rule.
+The suite checks all 22 published hooks and has accepted and rejected examples for all 18 custom Oxlint rules. Coverage checks require a fixture group for each published hook and a rejection fixture for each enabled custom Oxlint rule.

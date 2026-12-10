@@ -34,8 +34,10 @@ def verify_config() -> str:
     config = tomllib.loads((EXAMPLE / "prek.toml").read_text())
     bundle = next(repo for repo in config["repos"] if repo["repo"] == REPOSITORY)
     published = set(re.findall(r"^- id: (.+)$", (ROOT / ".pre-commit-hooks.yaml").read_text(), re.MULTILINE))
+    # markdown-links-all supersedes markdown-links; unbold is opt-in.
+    default = published - {"unbold", "markdown-links"}
     enabled = [hook["id"] for hook in bundle["hooks"]]
-    if set(enabled) != published - {"unbold"} or len(enabled) != len(published) - 1:
+    if set(enabled) != default or len(enabled) != len(default):
         raise AssertionError("Example must enable each default hook exactly once")
     version = (ROOT / "RELEASE").read_text().splitlines()[0]
     if bundle["rev"] != version:
