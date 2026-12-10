@@ -33,7 +33,7 @@ arguments = [3]
 
 [rule.unhandled-error]
 arguments = [
-  "^fmt\\.(F?Print|F?Printf|F?Println)$",
+  "^fmt\\.(Fp|P)rint(f|ln)?$",
   "^(bytes\\.Buffer|strings\\.Builder)\\.Write(Byte|Rune|String)?$",
 ]
 
