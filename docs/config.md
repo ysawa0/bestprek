@@ -13,7 +13,7 @@
 `ruff`, `revive`, and `oxlint` bundle their default policies inside `bestprek` so `rev` bumps propagate updates automatically:
 
 - **`ruff-check` / `ruff-format` (`ys-ruff`)**: bundles `pyhooks/ruff.toml` (`ALL` rule set, `line-length = 300`, `max-nested-blocks = 3`, double quotes). A root `ruff.toml`, `.ruff.toml`, or `[tool.ruff]` in `pyproject.toml`
-  replaces it, and Ruff then also reads nested configs. To keep the bundled settings, copy `select = ["ALL"]`, `line-length = 300`, and the `[format]` table into that root config. Without a root config, nested configs are ignored.
+  replaces it, and Ruff then also reads nested configs. To keep the bundled settings, copy `select = ["ALL"]`, `line-length = 300`, and the `[format]` table into that root config. Without a root config, files under a nested config use it and other files keep the bundled policy.
 - **`revive` (`ys-revive`)**: embeds root `revive.toml` and uses it whenever the consumer has no local `revive.toml` (and no `-config` flag).
 - **`oxlint` (`ys-oxlint`)**: loads bundled `.oxlintrc.json` (including all 18 custom `anti-slop` rules) and extends it with any consumer `.oxlintrc.json` or `.oxlintrc.jsonc`.
 

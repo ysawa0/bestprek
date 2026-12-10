@@ -38,7 +38,7 @@ Run from the consuming repository root, and run the snippets with `bash`.
 
    Releases before 1.47 copied `ruff.toml` and `revive.toml` into repositories; bestprek now bundles both policies.
    - Delete a root copy that matches an earlier release (this snippet lists them), so the bundled policy applies.
-   - Delete a customized copy too when the bundled `tmp/bestprek/pyhooks/ruff.toml` or `tmp/bestprek/revive.toml` already covers its changes.
+   - Delete a customized copy too when the bundled `tmp/bestprek/pyhooks/ruff.toml` or `tmp/bestprek/revive.toml` already covers its changes; run the hook without it to confirm.
    - Keep a `ruff.toml` that nested Ruff configs `extend`. A kept copy no longer gets policy updates, so merge in changes from the bundled file.
 
    ```sh
@@ -64,6 +64,6 @@ Run from the consuming repository root, and run the snippets with `bash`.
 
    On upgrade, apply the `stds/` diff and keep repository-specific rules.
 
-6. Stage new files with `git add`, since `prek run --all-files` checks only tracked files. Run it and fix new findings within scope. If a hook contradicts the repository's `AGENTS.md` or its own validator, stop and ask before rewriting content in bulk.
+6. Mark new files with `git add -N`, since `prek run --all-files` checks only tracked files. Run it and fix new findings within scope. If a hook contradicts the repository's `AGENTS.md` or its own validator, stop and ask before rewriting content in bulk.
 
 7. Delete `tmp/bestprek`, review the diff, and commit according to the repository's instructions. Report the release, changed files, deliberate differences from `example_conf/`, and the validation result.
