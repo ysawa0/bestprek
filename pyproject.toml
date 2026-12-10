@@ -28,3 +28,6 @@ packages = ["pyhooks"]
 
 [tool.setuptools.package-data]
 pyhooks = ["ruff.toml"]
+
+[tool.uv]
+exclude-newer = "3 days"
