@@ -72,7 +72,7 @@
     "path": "sample.py",
     "input": "security.input.txt",
     "setup": {
-      "pyproject.toml": "[project]\nname = \"demo\"\nrequires-python = \">=3.12\"\n\n[tool.ruff.lint]\nselect = [\"F\"]\n"
+      "pyproject.toml": "[project]\nname = \"demo\"\nrequires-python = \">=3.12\"\n\n[tool.ruff.lint.extend-per-file-ignores]\n\"tests/**/*.py\" = [\"S101\"]\n"
     }
   },
   {

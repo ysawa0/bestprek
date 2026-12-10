@@ -9,7 +9,7 @@ Run from the consuming repository root.
    ```
 
    Pass `--with-ci` to add `.github/workflows/lint.yml`, `--update-stds` to refresh an existing `CODING_STANDARDS.md`, or `--version <tag>` to pin a specific release. `ruff`, `revive`, and `oxlint` load bestprek's bundled policies automatically and
-   honor repo-local configs (`ruff.toml`, `pyproject.toml`, `revive.toml`, `.oxlintrc.json`) when present.
+   use repo-local configs instead when present (`ruff.toml`, `.ruff.toml`, `[tool.ruff]`, `revive.toml`); `oxlint` extends its policy with `.oxlintrc.json`.
 
 2. Run every configured hook and fix issues within scope:
 

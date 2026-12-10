@@ -1,6 +1,6 @@
 - id: ruff-check
   name: ruff check
-  description: "Run 'ruff check' with the bundled ruff policy"
+  description: "Run 'ruff check' with the bundled ruff policy, or the repository's own Ruff config"
   entry: ys-ruff check --force-exclude
   language: python
   types_or: [python, pyi, jupyter]
@@ -13,7 +13,7 @@
 
 - id: ruff-format
   name: ruff format
-  description: "Run 'ruff format' with the bundled ruff policy"
+  description: "Run 'ruff format' with the bundled ruff policy, or the repository's own Ruff config"
   entry: ys-ruff format --force-exclude
   language: python
   types_or: [python, pyi, jupyter]

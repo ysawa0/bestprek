@@ -7,8 +7,8 @@ Pre-commit hooks
 - `oxfmt`: format JavaScript, JSX, TypeScript, TSX, and JSON
 - `oxlint`: lint JavaScript, JSX, TypeScript, and TSX with the bundled anti-slop policy
 - `oxlint-fix`: apply the `oxlint` policy's autofixes; manual stage, run with `prek run oxlint-fix --all-files`
-- `ruff-check`: lint Python and Jupyter files with the bundled ruff policy
-- `ruff-format`: format Python and Jupyter files with the bundled ruff policy
+- `ruff-check`: lint Python and Jupyter files with the bundled ruff policy, or the repository's own Ruff config
+- `ruff-format`: format Python and Jupyter files with the same config
 - `unbold`: strip Markdown bold markers in place while preserving code and escaped punctuation
 - `markdown-width`: reject Markdown prose lines over 300 characters, skipping table rows; configure with `--max-chars`
 - `markdown-length`: reject Markdown files over 20 KB, roughly 5k tokens; configure with `--max-kb`

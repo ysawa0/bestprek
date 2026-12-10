@@ -12,8 +12,8 @@
 
 `ruff`, `revive`, and `oxlint` bundle their default policies inside `bestprek` so `rev` bumps propagate updates automatically:
 
-- **`ruff-check` / `ruff-format` (`ys-ruff`)**: bundles `pyhooks/ruff.toml` (`ALL` rule set, `line-length = 300`, `max-nested-blocks = 3`, double quotes). If a consumer defines `ruff.toml`, `.ruff.toml`, or `[tool.ruff]` in `pyproject.toml`, `ys-ruff`
-  extends the bundled policy with it (unless `extend` or `--config` is already set).
+- **`ruff-check` / `ruff-format` (`ys-ruff`)**: bundles `pyhooks/ruff.toml` (`ALL` rule set, `line-length = 300`, `max-nested-blocks = 3`, double quotes). A root `ruff.toml`, `.ruff.toml`, or `[tool.ruff]` in `pyproject.toml`
+  replaces it, and Ruff then also reads nested configs. To keep the bundled settings, copy `select = ["ALL"]`, `line-length = 300`, and the `[format]` table into that root config. Without a root config, nested configs are ignored.
 - **`revive` (`ys-revive`)**: embeds root `revive.toml` and uses it whenever the consumer has no local `revive.toml` (and no `-config` flag).
 - **`oxlint` (`ys-oxlint`)**: loads bundled `.oxlintrc.json` (including all 18 custom `anti-slop` rules) and extends it with any consumer `.oxlintrc.json` or `.oxlintrc.jsonc`.
 
@@ -48,6 +48,5 @@ Directives must open an HTML comment. Separate several hook ids with commas, or 
 The release tag pins each hook implementation and its tool version. Prek creates isolated Python, Node, Go, and Rust environments and prepares the required tools on first use.
 
 The shared Ruff policy disables docstring rules (`D`, `DOC`), copyright headers (`CPY001`), print bans (`T201`), exception-message formatting (`EM`, `TRY003`), forced absolute imports (`TID252`), required `__init__.py` files (`INP001`),
-unittest-to-pytest conversion (`PT009`, `PT027`), safe subprocess list/path checks (`S603`, `S606`, `S607`), and formatter conflicts. These exclusions apply even when a consumer selects `ALL` or overrides `ignore`.
-Ruff uses the bundled policy only when the repository root has no `ruff.toml`, `.ruff.toml`, or `pyproject.toml` `[tool.ruff]`; otherwise it uses the repository's own configs, including nested ones. `ruff-check` also enables
+unittest-to-pytest conversion (`PT009`, `PT027`), safe subprocess list/path checks (`S603`, `S606`, `S607`), and formatter conflicts. These exclusions apply even when a consumer selects `ALL` or overrides `ignore`. `ruff-check` also enables
 `SIM102`, `PLR1702` (max 3 nested blocks), and the curated preview rules listed in `.pre-commit-hooks.yaml`.
